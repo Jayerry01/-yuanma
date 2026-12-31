@@ -1,0 +1,47 @@
+# 禁止纳入原版游戏文件、反编译源码库与运行期轨迹大文件
+*.exe
+*.EXE
+*.dll
+*.DLL
+*.res
+*.pak
+*.PAK
+*.gmb
+*.GMB
+*.gmc
+*.GMC
+*.cob
+*.des
+*.ef
+*.EF
+*.fmc
+*.pos
+*.POS
+*.bnc
+*.skc
+*.amb
+*.wp
+*.pst
+*.mp3
+*.wav
+*.bik
+*.avi
+
+# Ghidra 二进制工程与反编译输出
+ghidra-proj/
+*.gpr
+*.rep/
+decomp/
+decomp-all/
+re_out/
+strings_*.txt
+*.c
+
+# 动态录制轨迹与临时日志
+traces/
+*.jsonl
+*.log
+*.err
+__pycache__/
+*.pyc
+.DS_Store

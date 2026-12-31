@@ -1,0 +1,19 @@
+{
+  "note": "静态反汇编与动态插桩三层交叉验证已确认的语义。v2 修正: 0x475150=画三角形(render_dx), 0x5c7c80=运行时填充的图元绘制槽(0x474a90 按后端写 0x476620/0x47e080 系), +0x2ec=碰撞网格 cell 数组(实锤), 0x55d260=PlayPose/SetAction(param×0xac 查动作表), char+0x1a4 才是控制器指针(移除 controller+0x1a4), 0x4e8500=被剥空的调试日志桩(66 个死调用, release 剥掉了 printf 体)",
+  "target": {"file": "Meteor.exe", "version": "9.07", "sha256_prefix": "baebb6d5", "format": "PE32 x86"},
+  "objects": {
+    "controller": {"vtable": "0x5aa6a8", "ctor": "0x4cabd0", "size": 1320,
+      "fields": {"+0x10":"模型对象指针(char+0x65c, -0x65c=char基址)","+0x60/+0x64":"前向/侧向输入","+0x8c/90/94":"本帧表观速度(pos_new-pos_old)/dt, float, 同步到char+0x82c","+0xac":"墙面法向约束(×-18)","+0xb8":"陡坡滑动","+0xc4":"主动移动加速度(wall_accel=800×normalized)","+0xd0":"外部冲量向量(z含重力-882)","+0xdc":"MoveState","+0x348":"武器对象","+0x34c":"锁定目标","+0x35c":"可站立","+0x360":"onGround","+0x390/394/398":"积分器内部速度(integrator velocity)","+0x39c":"墙面法线","+0x3ac":"外部推力","+0x3c8":"碰撞位"},
+      "dual_velocity_note": "+0x390(积分器内部速度, 起跳/重力/阻力直接写) 与 +0x8c(本帧表观位移速度, 每帧由 (pos_new-pos_old)/dt 重算) 是两套字段, Golden Trace 必须同时记录",
+      "key_methods": {"vt+0x04":"004cc130 每帧主分发器","vt+0x108":"004cf5b0 跳跃(282/375)","vt+0x80":"004cc840 空中蹬墙跳(180/260)","vt+0x78":"004cccb0 跑墙进入+蹬离","vt+0x84":"004ccc70 蹬墙状态→Pose映射","vt+0xe4":"004cd200 跑墙物理(1.8s/0.1G)","vt+0x114":"004cbf10 双击闪避执行器","vt+0x180":"004cdd10 操作锁(=武器vt+0x3c, 11/12武器恒0)","vt+0xfc":"004ceb50 三轴sweep碰撞","vt+0x100":"004cf1e0 单轴sweep"}},
+    "move_state": {"field":"controller+0xdc","0":"空中","1":"地面","2":"跑墙","3":"出招","4":"受击硬直/击倒","5":"防御","6":"双击闪避","7":"死亡/关键帧","8":"关键帧","10":"暗杀调息/特殊态","0xb":"倒地恢复","exit_3":"weapon vt+0x38(0x4dd0a0) 动画完成 FUN_0055c300()==4"},
+    "char": {"vtable": "0x5a9fe0", "vt+0x20": "0x4bb800 事件总线(51 case, 跳表0x4bbfe8)", "vt+0x44": "0x4f1d90 控制器getter", "+0x1a4": "控制器指针(char→controller)", "+0x254": "角色id", "+0x524": "待发事件位", "+0x82c/830/834": "本帧表观速度(float, 与ctrl+0x8c/90/94 同值)"},
+    "global": {"vtable": "0x5a9068", "singleton": "DAT_006659b8", "getter": "0x487830", "+0x22ec": "属性表std::map(charId→host)", "+0x1dcc": "输入键值块"},
+    "weapon": {"pool": "0x666300..0x666640 12个Meyers单例", "+0x14": "类型id 0..11", "vt+0x28": "四向闪避Pose", "vt+0x3c": "操作锁(恒0,唯飞轮0x4dfc70)", "vt+0x38": "出招完成判定", "item_db": "Meteor.res MTTM ← 0x4d2900"},
+    "collision_grid": {"confirmed": true, "cell_array": "obj+0x2ec (每cell 0x58字节)", "dims": "nx/ny/nz @ +0x4a0/+0x4a4/+0x4a8, nx*ny @ +0x4ac", "world_aabb": "+0x1e0..+0x1f4", "hit_list": "+0x29c/+0x2a0", "query_fns": ["0x5644f0 最近点射线", "0x564760 布尔遮挡", "0x561c60 网格查询", "0x562dd0 网格构建"]}
+  },
+  "physics": {"gravity": -882.0, "jump_v0": [282.0, 375.0], "charge": 0.11, "jump_charge_note": "严格两档, 松键不截断vz, 无连续可变跳高", "wallrun": {"ray": 16.0, "accel": 800.0, "max_time": 1.8, "g_scale": 0.1, "damp": -1.2, "side_threshold": 2.7}, "air_walljump": {"ray": 20.0, "v": [180.0, 260.0]}, "drag": {"ground": 10.0, "air": 0.1, "linear": "v×drag×200×dt", "quadratic": "v²·drag·dt/600"}, "max_speed": 600.0, "slope": 0.42, "anti_tunnel": "dt|v|>6.0", "integrator": "semi-implicit Euler, dt=QPC 可变帧时间 上限0.2s", "fps_apex_table": "docs/04_engine_and_movement.md#5-帧率与跳跃高度耦合定量解析"},
+  "dodge": {"standing": "164-175 按武器类分3组, 9-11帧/0.27-0.33s", "roll": "176前0.47s/177右/178左/179后 0.50s", "new_weapons": "501-512 9帧/0.27s", "source": "character.amb BANIM d_base 根位移", "spec": "docs/04_engine_and_movement.md#63-全-28-组闪避翻滚-d_base-根位移解析自-characteramb-banim"},
+  "render_exclusion": {"layers": "render_dx=引用0x5c7c60..0x5c7d00 或位于 0x475000-0x476000; math=0x47ec40(Vector3::Normalize)/0x47ecf0(Length); stl_rt=0x401000-0x42d000 分配器/CRT; logic=其余", "note": "math/stl_rt 可直接映射目标平台数学库与标准集合"},
+  "spec_doc": "docs/04_engine_and_movement.md"
+}

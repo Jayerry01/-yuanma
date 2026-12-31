@@ -1,0 +1,22 @@
+{
+  "phase": "1 (v2 补丁版)",
+  "program": "Meteor.exe 9.07",
+  "export_time": "Sun Nov 29 20:45:01 CST 2026",
+  "vtables": 8,
+  "callgraph_nodes": 217,
+  "callgraph_edges_total": 524,
+  "functions_reused_from_decomp_all": 203,
+  "functions_fresh_decompiled": 14,
+  "files": ["vtables.json", "callgraph.json", "semantics.json", "functions/", "manifest.json"],
+  "v2_fixes": ["虚表槽位补建函数+自然终止", "ROOTS 补全核心虚调用目标(17虚槽/碰撞族/闪避族)", "0x4cc130 附 130 槽 virtual_callees 全解", "过滤 EXTERNAL 伪地址+真实边数", "四层打标(render_dx/math/stl_rt/logic)替换一刀切区间", "semantics/manifest 语义修正"],
+  "blueprint_address_notes": {
+    "0x55d260": "✓ 9.07 存在 = PlayPose/SetAction(按 param×0xac 查动作表切换当前动作), 非泛化管理器步进",
+    "0x55d910": "✓ 9.07 存在 = 动画/模型步进(004cc130 每帧携 dt 调用)",
+    "0x474a90": "✓ 渲染后端选择: 按 param_1==1/2 把 0x5c7c60..0x5c7cf8 填成 0x476620 系或 0x47e080 系实现",
+    "0x475150": "✗ 不是裁剪/碰撞 = 画三角形(3顶点×24B, 经 0x4754f0 调 0x5c7c80 槽位画图元), 且无直接调用者 —— render_dx",
+    "0x5c7c80": "图元绘制指针槽位(运行时由 0x474a90 填充), 无语义冲突",
+    "+0x2ec": "✅ 已静态实锤 = 碰撞场景对象 3D 均匀网格 cell 数组基址(cell 0x58B, 维数 +0x4a0/4a4/4a8, AABB +0x1e0..1f4, 命中表 +0x29c/2a0) —— 无需第二阶段再猜",
+    "+0x1c4": "✓ = 输入采样槽位 (004cb5f0)",
+    "+0x364": "global vt+0x364 = 暂停/校验查询, 非'状态机帧'"
+  }
+}

@@ -10,6 +10,11 @@
 
 ---
 
+## 相关链接
+
+- B站视频：https://www.bilibili.com/video/BV1Sb2mzDERb?t=187.9
+- 博客：https://jayerry.cv
+
 ## 项目定位
 
 本仓库整理并开源针对 **《流星蝴蝶剑》9.07 版（`Meteor.exe`，PE32 x86）** 的**逆向工程完整过程、已验证通过的分析工具脚本、以及独立抽象的 Clean-Room 技术规格文档**。
